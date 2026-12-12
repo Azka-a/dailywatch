@@ -1,0 +1,10 @@
+# Windows & Editor
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# Dependencies & Vercel local cache
+node_modules/
+.vercel/

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Watch — Every Second Counts</title>
+  <meta name="description" content="Daily Watch adalah toko jam tangan yang menyediakan berbagai pilihan jam tangan berkualitas dengan desain modern, elegan, dan stylish untuk setiap momen Anda.">
+  <meta property="og:title" content="Daily Watch — Every Second Counts">
+  <meta property="og:description" content="Koleksi jam tangan pilihan dengan desain modern, elegan, dan stylish untuk setiap momen Anda.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/images/logo-dailywatch.jpg">
+  <link rel="icon" type="image/jpeg" href="assets/images/logo-dailywatch.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- TOP NAVIGATION -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a href="#home" class="brand" aria-label="Daily Watch Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M5 7h15l-3.5 5H5V7z" fill="#FA5A2A"/>
+            <path d="M5 14h11l-3.5 5H5v-5z" fill="#FA5A2A"/>
+            <path d="M22 7h5v18h-5V7z" fill="#111111"/>
+            <circle cx="9" cy="23" r="3.5" fill="#111111"/>
+          </svg>
+        </span>
+        <span class="brand-wordmark">DAILYWATCH</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Navigasi utama">
+        <a href="#home" class="nav-link active" data-section="home">Home</a>
+        <a href="#about" class="nav-link" data-section="about">About</a>
+        <a href="#product" class="nav-link" data-section="product">Product</a>
+        <a href="#how-to-order" class="nav-link" data-section="how-to-order">How To Order</a>
+        <a href="#mix-match" class="nav-link" data-section="mix-match">Mix &amp; Match</a>
+        <a href="#contact" class="nav-link" data-section="contact">Contact</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <label class="search-box" aria-label="Cari jam tangan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.5-3.5"></path>
+          </svg>
+          <input type="search" id="search-input" placeholder="Cari jam, warna, chrono..." autocomplete="off">
+        </label>
+
+        <button class="icon-btn" id="wishlist-toggle" type="button" aria-label="Lihat jam tangan favorit" title="Favorit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M12 20.5s-7-4.35-9.2-8.4C1.2 9.15 2.7 5.5 6.4 5.5c2.1 0 3.7 1.15 4.6 2.55.9-1.4 2.5-2.55 4.6-2.55 3.7 0 5.2 3.65 3.6 6.6-2.2 4.05-9.2 8.4-9.2 8.4z"/>
+          </svg>
+          <span class="badge-count" id="wishlist-count" hidden>0</span>
+        </button>
+
+        <a class="icon-btn" href="#contact" aria-label="Hubungi dan pesan sekarang" title="Order & Contact">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M6 7h15l-1.5 9h-12z"/>
+            <path d="M6 7L5 4H2"/>
+            <circle cx="9.5" cy="20" r="1.3" fill="currentColor" stroke="none"/>
+            <circle cx="17.5" cy="20" r="1.3" fill="currentColor" stroke="none"/>
+          </svg>
+        </a>
+
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-drawer">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile & Tablet Slide Drawer -->
+    <div class="mobile-drawer" id="mobile-drawer" hidden>
+      <label class="search-box search-box-mobile" aria-label="Cari jam tangan di menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input type="search" id="search-input-mobile" placeholder="Cari jam, warna, chrono..." autocomplete="off">
+      </label>
+      <nav class="mobile-nav" aria-label="Navigasi mobile">
+        <a href="#home" class="mobile-link">Home</a>
+        <a href="#about" class="mobile-link">About</a>
+        <a href="#product" class="mobile-link">Product</a>
+        <a href="#how-to-order" class="mobile-link">How To Order</a>
+        <a href="#mix-match" class="mobile-link">Mix &amp; Match</a>
+        <a href="#contact" class="mobile-link">Contact</a>
+      </nav>
+      <div class="mobile-drawer-cta">
+        <a href="https://www.tiktok.com/@dailyy.watchh?_r=1&_t=ZS-9C8uVIhNqz6" target="_blank" rel="noopener" class="btn btn-primary btn-full">Belanja di TikTok</a>
+        <a href="https://wa.me/6288225827454" target="_blank" rel="noopener" class="btn btn-outline-dark btn-full">WhatsApp 0882-2582-7454</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO SECTION (FORZIVA FULL-BLEED DARK EDITORIAL SLIDER) -->
+    <section id="home" class="hero" aria-label="Koleksi utama Daily Watch">
+      <div class="hero-slides" id="hero-slides">
+        <div class="hero-slide active" style="background-image: url('assets/images/square-hitam-edisi-gelap.jpg');">
+          <img src="assets/images/pasangan-biru-hijau.jpg" alt="Dua jam tangan Daily Watch Dua Waktu, biru dan hijau dengan casing rose gold" class="hero-visual-card">
+        </div>
+        <div class="hero-slide" style="background-image: url('assets/images/chrono-navy-rosegold.jpg');">
+          <img src="assets/images/square-hitam-edisi-gelap.jpg" alt="Jam tangan Daily Watch Exclusive Watch dengan casing hitam kotak dan tali hitam" class="hero-visual-card">
+        </div>
+        <div class="hero-slide" style="background-image: url('assets/images/editorial-emerald.jpg');">
+          <img src="assets/images/editorial-emerald.jpg" alt="Jam tangan Daily Watch emerald hijau klasik dengan strap kulit hitam" class="hero-visual-card">
+        </div>
+      </div>
+
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="container hero-content">
+        <div class="hero-copy">
+          <p class="eyebrow-line">
+            <span class="dash" aria-hidden="true"></span>
+            KOLEKSI JAM TANGAN PILIHAN
+          </p>
+          <h1>Every second<br>counts.</h1>
+          <p class="hero-lead">Jam tangan dengan desain modern, elegan, dan stylish untuk setiap momen Anda.</p>
+          <div class="hero-actions">
+            <a href="#product" class="btn btn-primary">LIHAT PRODUCT</a>
+            <a href="#how-to-order" class="btn btn-outline-light">CARA PEMESANAN</a>
+          </div>
+        </div>
+
+        <div class="hero-showcase-caption" id="hero-caption">
+          <span class="caption-tag">DAILY WATCH SIGNATURE</span>
+          <strong id="hero-slide-title">Koleksi Dua Waktu — Rose Gold</strong>
+        </div>
+      </div>
+
+      <div class="hero-controls">
+        <div class="hero-arrows">
+          <button type="button" class="hero-arrow" id="hero-prev" aria-label="Slide sebelumnya">←</button>
+          <button type="button" class="hero-arrow" id="hero-next" aria-label="Slide berikutnya">→</button>
+        </div>
+        <div class="hero-dots" id="hero-dots" role="tablist" aria-label="Pilih slide hero">
+          <button type="button" class="hero-dot active" data-slide="0" aria-label="Slide 1"></button>
+          <button type="button" class="hero-dot" data-slide="1" aria-label="Slide 2"></button>
+          <button type="button" class="hero-dot" data-slide="2" aria-label="Slide 3"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUCT CAROUSEL / BEST SELLERS SECTION (FORZIVA WARM ALABASTER STRIP) -->
+    <section id="product" class="section section-alabaster products-section">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <p class="section-eyebrow">PRODUCT · KOLEKSI UNGGULAN</p>
+            <h2 class="section-title">Pilihan jam tangan kami</h2>
+          </div>
+
+          <div class="section-controls">
+            <div class="filter-pills" role="group" aria-label="Filter kategori jam tangan">
+              <button type="button" class="filter-pill active" data-filter="all">Semua</button>
+              <button type="button" class="filter-pill" data-filter="chrono">Chrono</button>
+              <button type="button" class="filter-pill" data-filter="square">Square</button>
+              <button type="button" class="filter-pill" data-filter="edition">Edisi</button>
+              <button type="button" class="filter-pill" data-filter="wishlist" id="wishlist-filter-pill">Favorit</button>
+            </div>
+
+            <div class="carousel-nav">
+              <button type="button" class="nav-arrow-btn" id="prod-prev" aria-label="Produk sebelumnya">←</button>
+              <button type="button" class="nav-arrow-btn" id="prod-next" aria-label="Produk berikutnya">→</button>
+              <button type="button" class="view-toggle-btn" id="view-toggle" aria-pressed="false">Lihat Semua</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="product-track" id="product-track" aria-live="polite"></div>
+
+        <p class="empty-state" id="product-empty" hidden>
+          Tidak ada jam tangan yang cocok dengan pencarian Anda. <button type="button" class="link-reset" id="reset-filters">Tampilkan semua koleksi</button>
+        </p>
+      </div>
+    </section>
+
+    <!-- MIX & MATCH BENTO + STYLE PICKER SECTION (FORZIVA BENTO GRID) -->
+    <section id="mix-match" class="section section-white mix-section">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <p class="section-eyebrow">MIX &amp; MATCH</p>
+            <h2 class="section-title">Pilih gaya Anda</h2>
+            <p class="section-subtitle">Pilih jam tangan yang paling dekat dengan karakter Anda, lalu lihat detailnya di TikTok.</p>
+          </div>
+        </div>
+
+        <!-- Bento Showcase Grid (FORZIVA 1 Large Left + 2x2 Right) -->
+        <div class="bento-grid">
+          <button type="button" class="bento-card bento-large" data-mix-jump="7" style="--bg-img: url('assets/images/koleksi-7-warna.jpg')">
+            <div class="bento-overlay"></div>
+            <div class="bento-content">
+              <span class="bento-eyebrow">BUILD YOUR STYLE</span>
+              <h3>DAILYWATCH<br>7 WARNA SIGNATURE</h3>
+              <span class="bento-cta">PILIH KOLEKSI →</span>
+            </div>
+          </button>
+
+          <div class="bento-right-grid">
+            <button type="button" class="bento-card" data-mix-jump="0" style="--bg-img: url('assets/images/chrono-biru-rosegold.jpg')">
+              <div class="bento-overlay"></div>
+              <div class="bento-content">
+                <h3>Chrono Rose Gold.</h3>
+                <span class="bento-cta">PILIH CHRONO →</span>
+              </div>
+            </button>
+
+            <button type="button" class="bento-card" data-mix-jump="5" style="--bg-img: url('assets/images/square-full-hitam.jpg')">
+              <div class="bento-overlay"></div>
+              <div class="bento-content">
+                <h3>Square Bold Black.</h3>
+                <span class="bento-cta">PILIH SQUARE →</span>
+              </div>
+            </button>
+
+            <button type="button" class="bento-card" data-mix-jump="6" style="--bg-img: url('assets/images/pasangan-biru-hijau.jpg')">
+              <div class="bento-overlay"></div>
+              <div class="bento-content">
+                <h3>Pasangan Biru &amp; Hijau</h3>
+                <span class="bento-cta">PILIH DUA WAKTU →</span>
+              </div>
+            </button>
+
+            <button type="button" class="bento-card" data-mix-jump="9" style="--bg-img: url('assets/images/square-krem-batu.jpg')">
+              <div class="bento-overlay"></div>
+              <div class="bento-content">
+                <h3>Earth &amp; Stone Edition</h3>
+                <span class="bento-cta">PILIH GAYA ALAM →</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive 11-Watch Mix & Match Selector -->
+        <div class="mix-picker-wrap">
+          <div class="mix-picker-head">
+            <h3>Mix &amp; Match Interaktif</h3>
+            <span>Klik salah satu varian untuk melihat karakter jam tangan</span>
+          </div>
+
+          <div class="mix-grid" id="mix-grid"></div>
+
+          <div class="mix-result" aria-live="polite">
+            <div class="mix-result-preview">
+              <img id="mix-preview-img" src="assets/images/chrono-biru-rosegold.jpg" alt="Preview jam tangan pilihan">
+              <div>
+                <span class="mix-result-tag">PILIHAN GAYA ANDA</span>
+                <p id="mix-text">Chrono Biru Rose Gold: Jam chrono biru dengan casing rose gold</p>
+              </div>
+            </div>
+            <div class="mix-result-actions">
+              <a class="btn btn-primary mix-tiktok" id="mix-link" href="https://www.tiktok.com/@dailyy.watchh?_r=1&_t=ZS-9C8uVIhNqz6" target="_blank" rel="noopener">
+                <svg class="tt-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="currentColor"/>
+                </svg>
+                View on TikTok
+              </a>
+              <a class="btn btn-outline-dark" id="mix-wa-link" href="https://wa.me/6288225827454?text=Halo%20Daily%20Watch,%20saya%20tertarik%20dengan%20Chrono%20Biru%20Rose%20Gold" target="_blank" rel="noopener">
+                Tanya via WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT + HOW TO ORDER EDITORIAL SECTION (FORZIVA ABOUT + 4-COLUMN MAGAZINE CARDS) -->
+    <section id="about" class="section section-alabaster about-section">
+      <div class="container">
+        <div class="about-top">
+          <h2 class="about-brand-heading">About <span class="text-accent">DAILY WATCH</span></h2>
+          <p class="about-intro">
+            Daily Watch adalah toko jam tangan yang menyediakan berbagai pilihan jam tangan berkualitas dengan desain modern, elegan, dan stylish. Kami hadir untuk membantu Anda menemukan jam tangan yang sesuai dengan kebutuhan, karakter, dan gaya hidup.
+          </p>
+        </div>
+
+        <div class="about-split">
+          <div class="about-visual-card">
+            <img src="assets/images/editorial-emerald.jpg" alt="Koleksi jam tangan Daily Watch di atas kotak kulit premium" class="about-photo">
+            <div class="about-badge-card">
+              <img src="assets/images/logo-dailywatch.jpg" alt="Logo Daily Watch">
+              <div>
+                <strong>Daily Watch</strong>
+                <span>Every Second Counts</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion" id="about-accordion">
+            <div class="accordion-item open">
+              <button type="button" class="accordion-trigger" aria-expanded="true">
+                <span class="acc-title-wrap">
+                  <span class="acc-square" aria-hidden="true"></span>
+                  <span>Desain Modern, Elegan &amp; Stylish</span>
+                </span>
+                <span class="acc-icon" aria-hidden="true">−</span>
+              </button>
+              <div class="accordion-panel">
+                <p>Beragam seri mulai dari Chrono Rose Gold hingga Square minimalis yang mudah dipadukan untuk agenda kasual, kerja, maupun acara formal.</p>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="false">
+                <span class="acc-title-wrap">
+                  <span class="acc-square" aria-hidden="true"></span>
+                  <span>Mesin Berpresisi Tinggi &amp; Baterai Awet</span>
+                </span>
+                <span class="acc-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="accordion-panel" hidden>
+                <p>Dirancang dengan akurasi waktu yang konsisten dan ketahanan baterai awet sehingga siap menemani aktivitas Anda setiap detik.</p>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="false">
+                <span class="acc-title-wrap">
+                  <span class="acc-square" aria-hidden="true"></span>
+                  <span>Material Kualitas Premium &amp; Tahan Air</span>
+                </span>
+                <span class="acc-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="accordion-panel" hidden>
+                <p>Menggunakan casing kokoh, strap kulit maupun silikon yang nyaman di pergelangan tangan, serta ketahanan air untuk penggunaan harian.</p>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" aria-expanded="false">
+                <span class="acc-title-wrap">
+                  <span class="acc-square" aria-hidden="true"></span>
+                  <span>Konsultasi Ukuran, Stok &amp; Gaya</span>
+                </span>
+                <span class="acc-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="accordion-panel" hidden>
+                <p>Masih bingung memilih varian yang pas? Tim kami siap membantu lewat TikTok, Instagram, maupun WhatsApp sampai Anda yakin.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HOW TO ORDER (4-COLUMN FORZIVA EDITORIAL CARDS) -->
+        <div id="how-to-order" class="how-block">
+          <div class="how-heading-row">
+            <h2 class="how-brand-heading"><span class="text-accent">DAILY WATCH</span> Cara Memesan</h2>
+            <span class="how-meta-note">4 LANGKAH MUDAH ORDER</span>
+          </div>
+
+          <ol class="how-cards">
+            <li class="how-card is-highlighted">
+              <div class="how-card-top">
+                <span class="step-label">LANGKAH 01</span>
+                <span class="dots-indicator" aria-hidden="true"><i></i><i></i><i></i></span>
+              </div>
+              <div class="how-card-media how-card-logo">
+                <img src="assets/images/logo-dailywatch.jpg" alt="Logo Daily Watch">
+              </div>
+              <div class="how-card-body">
+                <span class="cat-tag"><span class="orange-dot" aria-hidden="true"></span>PILIH PRODUK</span>
+                <h3>Pilih pesanan</h3>
+                <p>Pilih jam tangan favorit Anda di halaman Product atau Mix &amp; Match.</p>
+              </div>
+            </li>
+
+            <li class="how-card">
+              <div class="how-card-top">
+                <span class="step-label">LANGKAH 02</span>
+                <span class="dots-indicator" aria-hidden="true"><i></i><i></i><i></i></span>
+              </div>
+              <div class="how-card-media how-card-icon-stage">
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="M6 9h6l5 22h20l5-16H14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="19" cy="38" r="3" fill="currentColor"/>
+                  <circle cx="36" cy="38" r="3" fill="currentColor"/>
+                </svg>
+              </div>
+              <div class="how-card-body">
+                <span class="cat-tag"><span class="orange-dot" aria-hidden="true"></span>CHANNEL RESMI</span>
+                <h3>Pesan di TikTok &amp; Instagram</h3>
+                <p>Pesan lewat TikTok atau kirim pesan langsung ke Instagram kami.</p>
+                <div class="step-chips">
+                  <a href="https://www.instagram.com/thedailywatch_?evlk=MXY3eWZvcGhiYTJrZw==" target="_blank" rel="noopener" class="step-chip">Instagram</a>
+                  <a href="https://www.tiktok.com/@dailyy.watchh?_r=1&_t=ZS-9C8uVIhNqz6" target="_blank" rel="noopener" class="step-chip step-chip-accent">TikTok ↗</a>
+                </div>
+              </div>
+            </li>
+
+            <li class="how-card">
+              <div class="how-card-top">
+                <span class="step-label">LANGKAH 03</span>
+                <span class="dots-indicator" aria-hidden="true"><i></i><i></i><i></i></span>
+              </div>
+              <div class="how-card-media how-card-icon-stage">
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                  <rect x="4" y="11" width="40" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                  <path d="M4 19h40" stroke="currentColor" stroke-width="4"/>
+                  <rect x="9" y="28" width="12" height="4" rx="1" fill="currentColor"/>
+                </svg>
+              </div>
+              <div class="how-card-body">
+                <span class="cat-tag"><span class="orange-dot" aria-hidden="true"></span>KONFIRMASI</span>
+                <h3>Lakukan pembayaran</h3>
+                <p>Transfer sesuai total pesanan yang tertera setelah konfirmasi varian.</p>
+              </div>
+            </li>
+
+            <li class="how-card">
+              <div class="how-card-top">
+                <span class="step-label">LANGKAH 04</span>
+                <span class="dots-indicator" aria-hidden="true"><i></i><i></i><i></i></span>
+              </div>
+              <div class="how-card-media how-card-icon-stage">
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="M4 12h24v20H4z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+                  <path d="M28 20h8l6 7v5H28z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+                  <circle cx="12" cy="36" r="3.5" fill="currentColor"/>
+                  <circle cx="36" cy="36" r="3.5" fill="currentColor"/>
+                </svg>
+              </div>
+              <div class="how-card-body">
+                <span class="cat-tag"><span class="orange-dot" aria-hidden="true"></span>PENGIRIMAN</span>
+                <h3>Pesanan di proses</h3>
+                <p>Pesanan Anda kami siapkan dan kirim dengan pengemasan yang aman.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT HUB SECTION -->
+    <section id="contact" class="section section-dark contact-section">
+      <div class="container">
+        <div class="contact-header">
+          <p class="eyebrow-line">
+            <span class="dash" aria-hidden="true"></span>
+            CONTACT
+          </p>
+          <h2 class="contact-title">Hubungi kami</h2>
+          <p class="contact-subtitle">Tanyakan ukuran, stok, atau pilihan jam tangan. Kami bantu sampai Anda yakin.</p>
+        </div>
+
+        <div class="contact-grid">
+          <a class="contact-card" href="https://www.tiktok.com/@dailyy.watchh?_r=1&_t=ZS-9C8uVIhNqz6" target="_blank" rel="noopener">
+            <div class="contact-icon-wrap">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="contact-card-text">
+              <strong>TikTok</strong>
+              <span>Belanja dan chat langsung di toko kami</span>
+              <span class="contact-handle">@dailyy.watchh →</span>
+            </div>
+          </a>
+
+          <a class="contact-card" href="https://www.instagram.com/thedailywatch_?evlk=MXY3eWZvcGhiYTJrZw==" target="_blank" rel="noopener">
+            <div class="contact-icon-wrap contact-icon-ig">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <rect x="6" y="6" width="36" height="36" rx="10" fill="none" stroke="currentColor" stroke-width="3.2"/>
+                <circle cx="24" cy="24" r="8" fill="none" stroke="currentColor" stroke-width="3.2"/>
+                <circle cx="34" cy="14" r="2.4" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="contact-card-text">
+              <strong>Instagram</strong>
+              <span>Kirim pesan langsung lewat Instagram Daily Watch</span>
+              <span class="contact-handle">@thedailywatch_ →</span>
+            </div>
+          </a>
+
+          <a class="contact-card contact-card-featured" href="https://wa.me/6288225827454" target="_blank" rel="noopener">
+            <div class="contact-icon-wrap contact-icon-wa">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <path d="M24 4C12.95 4 4 12.95 4 24c0 3.53.92 6.84 2.53 9.72L4 44l10.5-2.45A19.9 19.9 0 0 0 24 44c11.05 0 20-8.95 20-20S35.05 4 24 4zm0 36.4c-3.1 0-6.1-.83-8.72-2.4l-.62-.37-6.23 1.45 1.5-6.07-.41-.65A16.4 16.4 0 0 1 7.6 24C7.6 14.94 14.94 7.6 24 7.6S40.4 14.94 40.4 24 33.06 40.4 24 40.4zm9-12.27c-.49-.25-2.92-1.44-3.37-1.6-.45-.17-.78-.25-1.11.25-.33.49-1.27 1.6-1.56 1.93-.29.33-.57.37-1.06.12-.49-.25-2.08-.77-3.96-2.45-1.46-1.3-2.45-2.91-2.74-3.4-.29-.49-.03-.76.22-1 .22-.22.49-.57.74-.86.25-.29.33-.49.49-.82.17-.33.08-.61-.04-.86-.12-.25-1.11-2.67-1.52-3.66-.4-.96-.81-.83-1.11-.85h-.95c-.33 0-.86.12-1.31.61-.45.49-1.72 1.68-1.72 4.1s1.76 4.75 2.01 5.08c.25.33 3.46 5.28 8.39 7.4 1.17.51 2.09.81 2.8 1.04 1.18.37 2.25.32 3.1.19.95-.14 2.92-1.19 3.33-2.34.41-1.15.41-2.14.29-2.34-.12-.2-.45-.33-.94-.57z" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="contact-card-text">
+              <strong>WhatsApp</strong>
+              <span>0882-2582-7454 · Respon cepat</span>
+              <span class="contact-handle">Chat Sekarang →</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-wordmark footer-wordmark">DAILYWATCH</span>
+        <p>Daily Watch · Every Second Counts</p>
+      </div>
+      <div class="footer-links">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#product">Product</a>
+        <a href="#how-to-order">How To Order</a>
+        <a href="#mix-match">Mix &amp; Match</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <p class="footer-credit">creative nayla 2026</p>
+    </div>
+  </footer>
+
+  <!-- Quick View / Order Modal -->
+  <div class="modal-backdrop" id="order-modal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button type="button" class="modal-close" id="modal-close" aria-label="Tutup detail produk">✕</button>
+      <div class="modal-body">
+        <div class="modal-media">
+          <img id="modal-img" src="" alt="">
+        </div>
+        <div class="modal-info">
+          <span class="modal-cat" id="modal-cat"></span>
+          <h3 id="modal-title"></h3>
+          <p id="modal-desc"></p>
+          <ul class="modal-highlights">
+            <li>Desain modern, elegan &amp; stylish</li>
+            <li>Mesin presisi tinggi &amp; baterai awet</li>
+            <li>Siap konsultasi ukuran &amp; stok sebelum order</li>
+          </ul>
+          <div class="modal-actions">
+            <a id="modal-tiktok" href="https://www.tiktok.com/@dailyy.watchh?_r=1&_t=ZS-9C8uVIhNqz6" target="_blank" rel="noopener" class="btn btn-primary btn-full">View on TikTok</a>
+            <a id="modal-wa" href="https://wa.me/6288225827454" target="_blank" rel="noopener" class="btn btn-outline-dark btn-full">Tanya Stok di WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
