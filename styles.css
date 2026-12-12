@@ -91,6 +91,8 @@ main,
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 
 .topbar-inner {
@@ -390,7 +392,7 @@ main,
 /* ==================== HERO ==================== */
 .hero {
   position: relative;
-  min-height: clamp(540px, 82vh, 720px);
+  min-height: clamp(500px, 82svh, 720px);
   background: var(--bg-dark);
   color: #ffffff;
   overflow: hidden;
@@ -1775,6 +1777,7 @@ main,
 @media (max-width: 460px) {
   .topbar-inner {
     gap: 8px;
+    height: 62px;
   }
 
   .topbar-actions {
@@ -1785,7 +1788,41 @@ main,
     font-size: 15.5px;
   }
 
+  .mix-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mix-result {
+    padding: 14px;
+  }
+
+  .mix-result-actions {
+    width: 100%;
+  }
+
+  .mix-result-actions .btn {
+    width: 100%;
+  }
+
   .product-track.is-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (hover: none) {
+  .product-card:hover .product-media img,
+  .bento-card:hover,
+  .mix-card:hover,
+  .how-card:hover,
+  .contact-card:hover {
+    transform: none;
+  }
+
+  .icon-btn,
+  .nav-arrow-btn,
+  .wish-btn,
+  .quick-order-btn,
+  .filter-pill {
+    min-height: 40px;
   }
 }
