@@ -1,4 +1,5 @@
 import { list } from '@vercel/blob';
+import { isAuthenticated } from '../lib/auth.js';
 
 const PRODUCT_NAMES = {
   'chrono-biru-rose-gold': 'Chrono Biru Rose Gold',
@@ -19,7 +20,19 @@ const PRODUCT_NAMES = {
   'square-coklat-di-batu': 'Square Coklat di Batu'
 };
 
-export async function GET() {
+export async function GET(request) {
+  if (!isAuthenticated(request)) {
+    return Response.json(
+      { ok: false, error: 'Akses ditolak. Password diperlukan.' },
+      {
+        status: 401,
+        headers: {
+          'Cache-Control': 'no-store, max-age=0'
+        }
+      }
+    );
+  }
+
   try {
     const blobs = [];
     let hasMore = true;

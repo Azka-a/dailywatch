@@ -513,7 +513,7 @@
         <a href="#how-to-order">How To Order</a>
         <a href="#mix-match">Mix &amp; Match</a>
         <a href="#contact">Contact</a>
-        <a href="/laporan">Laporan</a>
+        <a href="/laporan" id="laporan-trigger">Laporan</a>
       </div>
       <p class="footer-credit">creative nayla 2026</p>
     </div>
@@ -541,6 +541,29 @@
             <a id="modal-wa" href="https://wa.me/6288225827454" target="_blank" rel="noopener" class="btn btn-outline-dark btn-full">Tanya Stok di WhatsApp</a>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report Password Modal -->
+  <div class="modal-backdrop" id="report-auth-modal" hidden>
+    <div class="modal-dialog modal-dialog-sm" role="dialog" aria-modal="true" aria-labelledby="report-auth-title">
+      <button type="button" class="modal-close" id="report-auth-close" aria-label="Tutup dialog password">✕</button>
+      <div class="auth-modal-body">
+        <span class="modal-cat">AREA TERBATAS · ANALYTICS</span>
+        <h3 id="report-auth-title">Akses Halaman Laporan</h3>
+        <p>Masukkan password untuk melihat statistik pengunjung dan tabel kinerja Daily Watch.</p>
+        <form id="report-auth-form" class="auth-form">
+          <label class="auth-field" for="report-password-input">
+            <span>Password</span>
+            <div class="auth-input-wrap">
+              <input type="password" id="report-password-input" placeholder="Masukkan password..." autocomplete="current-password" required>
+              <button type="button" class="auth-toggle-vis" id="report-password-toggle" aria-label="Tampilkan atau sembunyikan password">Lihat</button>
+            </div>
+          </label>
+          <p class="auth-error" id="report-password-error" role="alert" hidden></p>
+          <button type="submit" class="btn btn-primary btn-full" id="report-auth-submit">Masuk ke Laporan</button>
+        </form>
       </div>
     </div>
   </div>

@@ -325,6 +325,29 @@
         grid-template-columns: 1fr;
       }
     }
+
+    .auth-gate {
+      min-height: 72vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      background: var(--bg-alabaster);
+    }
+
+    .auth-gate[hidden],
+    #report-protected-content[hidden] {
+      display: none;
+    }
+
+    .auth-gate-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+    }
   </style>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -348,11 +371,33 @@
 
       <div class="topbar-actions">
         <a href="/" class="btn btn-outline-dark" style="padding: 9px 16px;">← Lihat Toko</a>
-        <button type="button" id="refresh-btn" class="btn btn-primary" style="padding: 9px 16px;">Refresh Data</button>
+        <button type="button" id="refresh-btn" class="btn btn-primary" style="padding: 9px 16px;" hidden>Refresh Data</button>
+        <button type="button" id="lock-btn" class="btn btn-outline-dark" style="padding: 9px 14px;" hidden>Kunci</button>
       </div>
     </div>
   </header>
 
+  <!-- PASSWORD GATE (TAMPAK JIKA BELUM TERAUTENTIKASI) -->
+  <section id="auth-gate" class="auth-gate" aria-label="Verifikasi password laporan">
+    <div class="auth-gate-card auth-modal-body">
+      <span class="modal-cat">AREA TERBATAS · ANALYTICS</span>
+      <h3>Masukkan Password Laporan</h3>
+      <p>Halaman ini dilindungi. Masukkan password untuk melihat data kunjungan dan laporan kinerja Daily Watch.</p>
+      <form id="gate-auth-form" class="auth-form">
+        <label class="auth-field" for="gate-password-input">
+          <span>Password</span>
+          <div class="auth-input-wrap">
+            <input type="password" id="gate-password-input" placeholder="Masukkan password..." autocomplete="current-password" required>
+            <button type="button" class="auth-toggle-vis" id="gate-password-toggle" aria-label="Tampilkan atau sembunyikan password">Lihat</button>
+          </div>
+        </label>
+        <p class="auth-error" id="gate-password-error" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary btn-full" id="gate-auth-submit">Buka Halaman Laporan</button>
+      </form>
+    </div>
+  </section>
+
+  <div id="report-protected-content" hidden>
   <section class="report-hero">
     <div class="container report-hero-row">
       <div>
@@ -556,6 +601,7 @@
       </div>
     </div>
   </main>
+  </div>
 
   <footer class="footer">
     <div class="container footer-inner">

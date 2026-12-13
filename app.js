@@ -641,4 +641,101 @@
       closeOrderModal();
     }
   });
+
+  // ==================== REPORT PASSWORD MODAL ====================
+  var laporanTrigger = document.getElementById('laporan-trigger');
+  var reportAuthModal = document.getElementById('report-auth-modal');
+  var reportAuthClose = document.getElementById('report-auth-close');
+  var reportAuthForm = document.getElementById('report-auth-form');
+  var reportPwInput = document.getElementById('report-password-input');
+  var reportPwToggle = document.getElementById('report-password-toggle');
+  var reportPwError = document.getElementById('report-password-error');
+  var reportAuthSubmit = document.getElementById('report-auth-submit');
+
+  function openReportAuthModal() {
+    if (!reportAuthModal) return;
+    reportPwInput.value = '';
+    reportPwInput.type = 'password';
+    reportPwToggle.textContent = 'Lihat';
+    reportPwError.hidden = true;
+    reportPwError.textContent = '';
+    reportAuthModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    setTimeout(function () { reportPwInput.focus(); }, 20);
+  }
+
+  function closeReportAuthModal() {
+    if (!reportAuthModal) return;
+    reportAuthModal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  if (laporanTrigger && reportAuthModal) {
+    laporanTrigger.addEventListener('click', function (e) {
+      e.preventDefault();
+      openReportAuthModal();
+    });
+
+    reportAuthClose.addEventListener('click', closeReportAuthModal);
+    reportAuthModal.addEventListener('click', function (e) {
+      if (e.target === reportAuthModal) {
+        closeReportAuthModal();
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !reportAuthModal.hidden) {
+        closeReportAuthModal();
+      }
+    });
+
+    reportPwToggle.addEventListener('click', function () {
+      var show = reportPwInput.type === 'password';
+      reportPwInput.type = show ? 'text' : 'password';
+      reportPwToggle.textContent = show ? 'Tutup' : 'Lihat';
+      reportPwInput.focus();
+    });
+
+    reportAuthForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var password = reportPwInput.value;
+      reportPwError.hidden = true;
+      reportAuthSubmit.disabled = true;
+      reportAuthSubmit.textContent = 'Memeriksa...';
+
+      fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: password })
+      })
+        .then(function (r) {
+          return r.json().then(function (json) {
+            return { ok: r.ok, json: json };
+          });
+        })
+        .then(function (res) {
+          if (res.ok && res.json && res.json.ok) {
+            try {
+              if (res.json.token) {
+                sessionStorage.setItem('dw_report_token', res.json.token);
+              }
+            } catch (err) {
+              // Ignore sessionStorage restrictions
+            }
+            window.location.href = '/laporan';
+            return;
+          }
+          reportPwError.textContent = (res.json && res.json.error) || 'Password salah. Silakan coba lagi.';
+          reportPwError.hidden = false;
+          reportPwInput.select();
+        })
+        .catch(function () {
+          reportPwError.textContent = 'Gagal memverifikasi password. Coba lagi.';
+          reportPwError.hidden = false;
+        })
+        .finally(function () {
+          reportAuthSubmit.disabled = false;
+          reportAuthSubmit.textContent = 'Masuk ke Laporan';
+        });
+    });
+  }
 })();

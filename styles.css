@@ -1684,6 +1684,102 @@ main,
   gap: 10px;
 }
 
+/* ==================== REPORT AUTH MODAL & LOCK FORM ==================== */
+.modal-dialog-sm {
+  max-width: 440px;
+}
+
+.auth-modal-body {
+  padding: 30px 28px 28px;
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-modal-body h3 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  color: var(--ink);
+}
+
+.auth-modal-body p {
+  font-size: 14px;
+  color: var(--ink-muted);
+  margin-bottom: 18px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-field span {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.auth-input-wrap {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-alabaster);
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.auth-input-wrap:focus-within {
+  border-color: var(--accent);
+  background: var(--bg-white);
+}
+
+.auth-input-wrap input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+}
+
+.auth-toggle-vis {
+  padding: 8px 12px;
+  margin-right: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  border-radius: var(--radius-sm);
+}
+
+.auth-toggle-vis:hover {
+  color: var(--ink);
+  background: rgba(17, 17, 17, 0.06);
+}
+
+.auth-error {
+  margin: 0 !important;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(220, 38, 38, 0.25);
+  color: #b91c1c !important;
+  font-size: 13px !important;
+  font-weight: 600;
+}
+
 /* ==================== RESPONSIVE BREAKPOINTS (MULTI-PLATFORM FLEXIBLE) ==================== */
 @media (max-width: 1120px) {
   .nav,

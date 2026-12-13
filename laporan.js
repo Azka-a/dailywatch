@@ -1,6 +1,49 @@
 (function () {
   var STORAGE_KEY = 'dailywatch_report_manual_v1';
+  var TOKEN_KEY = 'dw_report_token';
   var latestStats = null;
+
+  var authGate = document.getElementById('auth-gate');
+  var protectedContent = document.getElementById('report-protected-content');
+  var refreshBtn = document.getElementById('refresh-btn');
+  var lockBtn = document.getElementById('lock-btn');
+  var gateForm = document.getElementById('gate-auth-form');
+  var gatePwInput = document.getElementById('gate-password-input');
+  var gatePwToggle = document.getElementById('gate-password-toggle');
+  var gatePwError = document.getElementById('gate-password-error');
+  var gateSubmitBtn = document.getElementById('gate-auth-submit');
+
+  function getSavedToken() {
+    try {
+      return sessionStorage.getItem(TOKEN_KEY) || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function saveToken(token) {
+    try {
+      if (token) {
+        sessionStorage.setItem(TOKEN_KEY, token);
+      } else {
+        sessionStorage.removeItem(TOKEN_KEY);
+      }
+    } catch (e) {
+      // Ignore storage errors
+    }
+  }
+
+  function setLocked(locked) {
+    authGate.hidden = !locked;
+    protectedContent.hidden = locked;
+    refreshBtn.hidden = locked;
+    lockBtn.hidden = locked;
+    if (locked && gatePwInput) {
+      gatePwInput.value = '';
+      gatePwError.hidden = true;
+      setTimeout(function () { gatePwInput.focus(); }, 20);
+    }
+  }
 
   var inputs = {
     reach: document.getElementById('in-reach'),
@@ -151,14 +194,24 @@
   }
 
   function fetchStats() {
-    var btn = document.getElementById('refresh-btn');
-    btn.textContent = 'Memuat...';
-    btn.disabled = true;
+    refreshBtn.textContent = 'Memuat...';
+    refreshBtn.disabled = true;
 
-    fetch('/api/stats', { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
+    var token = getSavedToken();
+    var headers = token ? { 'x-report-token': token } : {};
+
+    fetch('/api/stats', { cache: 'no-store', headers: headers })
+      .then(function (r) {
+        if (r.status === 401) {
+          saveToken('');
+          setLocked(true);
+          return null;
+        }
+        return r.json();
+      })
       .then(function (json) {
         if (json && json.ok) {
+          setLocked(false);
           renderStats(json);
         }
       })
@@ -166,12 +219,75 @@
         console.error('Gagal memuat statistik:', err);
       })
       .finally(function () {
-        btn.textContent = 'Refresh Data';
-        btn.disabled = false;
+        refreshBtn.textContent = 'Refresh Data';
+        refreshBtn.disabled = false;
       });
   }
 
-  document.getElementById('refresh-btn').addEventListener('click', fetchStats);
+  refreshBtn.addEventListener('click', fetchStats);
+
+  if (gatePwToggle) {
+    gatePwToggle.addEventListener('click', function () {
+      var show = gatePwInput.type === 'password';
+      gatePwInput.type = show ? 'text' : 'password';
+      gatePwToggle.textContent = show ? 'Tutup' : 'Lihat';
+      gatePwInput.focus();
+    });
+  }
+
+  if (gateForm) {
+    gateForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var password = gatePwInput.value;
+      gatePwError.hidden = true;
+      gateSubmitBtn.disabled = true;
+      gateSubmitBtn.textContent = 'Memeriksa...';
+
+      fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: password })
+      })
+        .then(function (r) {
+          return r.json().then(function (json) {
+            return { ok: r.ok, json: json };
+          });
+        })
+        .then(function (res) {
+          if (res.ok && res.json && res.json.ok) {
+            if (res.json.token) {
+              saveToken(res.json.token);
+            }
+            fetchStats();
+            return;
+          }
+          gatePwError.textContent = (res.json && res.json.error) || 'Password salah. Silakan coba lagi.';
+          gatePwError.hidden = false;
+          gatePwInput.select();
+        })
+        .catch(function () {
+          gatePwError.textContent = 'Gagal memverifikasi password. Coba lagi.';
+          gatePwError.hidden = false;
+        })
+        .finally(function () {
+          gateSubmitBtn.disabled = false;
+          gateSubmitBtn.textContent = 'Buka Halaman Laporan';
+        });
+    });
+  }
+
+  if (lockBtn) {
+    lockBtn.addEventListener('click', function () {
+      saveToken('');
+      fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'logout' })
+      }).finally(function () {
+        setLocked(true);
+      });
+    });
+  }
 
   document.querySelectorAll('.copy-utm-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
