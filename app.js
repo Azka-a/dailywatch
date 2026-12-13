@@ -118,6 +118,136 @@
     { name: 'Square Coklat di Batu', image: 'assets/images/square-coklat-batu.jpg', alt: 'Jam square hitam dengan tali coklat di atas batu', detail: 'Square Coklat di Batu: Jam square hitam dengan tali coklat di atas batu' }
   ];
 
+  // ==================== ANALYTICS TRACKER ====================
+  function getVisitorId() {
+    try {
+      var id = localStorage.getItem('dw_vid');
+      if (!id) {
+        id = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        localStorage.setItem('dw_vid', id);
+      }
+      return id;
+    } catch (e) {
+      return 'v' + Math.random().toString(36).slice(2, 10);
+    }
+  }
+
+  function detectSource() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var utm = params.get('utm_source') || params.get('ref');
+      if (utm) {
+        var cleanUtm = utm.toLowerCase().trim();
+        sessionStorage.setItem('dw_src', cleanUtm);
+        return cleanUtm;
+      }
+      var cached = sessionStorage.getItem('dw_src');
+      if (cached) return cached;
+
+      var ref = (document.referrer || '').toLowerCase();
+      var detected = 'direct';
+      if (ref.indexOf('instagram.com') !== -1) detected = 'ig_bio';
+      else if (ref.indexOf('tiktok.com') !== -1) detected = 'tiktok';
+      else if (ref.indexOf('wa.me') !== -1 || ref.indexOf('whatsapp.com') !== -1) detected = 'whatsapp';
+      else if (ref && ref.indexOf(window.location.hostname) === -1) detected = 'referral';
+
+      sessionStorage.setItem('dw_src', detected);
+      return detected;
+    } catch (e) {
+      return 'direct';
+    }
+  }
+
+  function detectDevice() {
+    var w = window.innerWidth || 1200;
+    if (w < 680) return 'mobile';
+    if (w <= 1120) return 'tablet';
+    return 'desktop';
+  }
+
+  function slugify(name) {
+    return String(name || 'none')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40) || 'none';
+  }
+
+  var VISITOR_ID = getVisitorId();
+  var TRAFFIC_SOURCE = detectSource();
+  var DEVICE_TYPE = detectDevice();
+  var currentMixProduct = MIX_ITEMS[0].name;
+  var currentModalProduct = null;
+
+  function trackEvent(type, productName) {
+    if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') {
+      return;
+    }
+    var payload = JSON.stringify({
+      type: type,
+      source: TRAFFIC_SOURCE,
+      device: DEVICE_TYPE,
+      visitorId: VISITOR_ID,
+      product: productName ? slugify(productName) : 'none'
+    });
+
+    try {
+      if (typeof window.va === 'function' && type !== 'visit') {
+        window.va('event', { name: type, product: productName || 'none' });
+      }
+    } catch (e) {
+      // Ignore optional Vercel Analytics helper errors
+    }
+
+    try {
+      if (navigator.sendBeacon) {
+        var blob = new Blob([payload], { type: 'text/plain;charset=UTF-8' });
+        if (navigator.sendBeacon('/api/track', blob)) return;
+      }
+    } catch (e) {
+      // Fallback to fetch
+    }
+
+    try {
+      fetch('/api/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: payload,
+        keepalive: true
+      }).catch(function () {});
+    } catch (e) {
+      // Ignore network errors
+    }
+  }
+
+  trackEvent('visit');
+
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest('a[href]');
+    if (!link) return;
+    var href = link.getAttribute('href') || '';
+    var prod = null;
+    if (link.id === 'mix-link' || link.id === 'mix-wa-link') {
+      prod = currentMixProduct;
+    } else if (link.id === 'modal-tiktok' || link.id === 'modal-wa') {
+      prod = currentModalProduct;
+    } else {
+      var card = link.closest('.product-card');
+      if (card) {
+        var titleEl = card.querySelector('.product-title');
+        if (titleEl) prod = titleEl.textContent;
+      }
+    }
+
+    if (href.indexOf('tiktok.com') !== -1) {
+      trackEvent('click_tiktok', prod);
+    } else if (href.indexOf('instagram.com') !== -1) {
+      trackEvent('click_instagram', prod);
+    } else if (href.indexOf('wa.me') !== -1) {
+      trackEvent('click_whatsapp', prod);
+    }
+  });
+
   // ==================== STATE ====================
   var activeFilter = 'all';
   var searchQuery = '';
@@ -312,6 +442,7 @@
       var idx = wishlist.indexOf(id);
       if (idx === -1) {
         wishlist.push(id);
+        trackEvent('product_view', id);
       } else {
         wishlist.splice(idx, 1);
       }
@@ -333,6 +464,7 @@
         p.classList.toggle('active', p === pill);
       });
       renderProducts();
+      trackEvent('interact');
     });
   });
 
@@ -411,8 +543,9 @@
 
   var mixButtons = mixGrid.querySelectorAll('.mix-card');
 
-  function selectMixIndex(idx) {
+  function selectMixIndex(idx, shouldTrack) {
     var item = MIX_ITEMS[idx] || MIX_ITEMS[0];
+    currentMixProduct = item.name;
     mixButtons.forEach(function (btn, i) {
       btn.setAttribute('aria-pressed', i === idx ? 'true' : 'false');
     });
@@ -420,23 +553,26 @@
     mixPreviewImg.src = item.image;
     mixPreviewImg.alt = item.alt;
     mixWaLink.href = buildWaUrl(item.name);
+    if (shouldTrack) {
+      trackEvent('product_view', item.name);
+    }
   }
 
   mixGrid.addEventListener('click', function (e) {
     var card = e.target.closest('.mix-card');
     if (!card) return;
-    selectMixIndex(Number(card.dataset.index));
+    selectMixIndex(Number(card.dataset.index), true);
   });
 
   document.querySelectorAll('[data-mix-jump]').forEach(function (bentoBtn) {
     bentoBtn.addEventListener('click', function () {
       var idx = Number(bentoBtn.dataset.mixJump);
-      selectMixIndex(idx);
+      selectMixIndex(idx, true);
       document.querySelector('.mix-picker-wrap').scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
   });
 
-  selectMixIndex(0);
+  selectMixIndex(0, false);
 
   // ==================== ABOUT ACCORDION ====================
   var accordion = document.getElementById('about-accordion');
@@ -460,6 +596,7 @@
       trigger.setAttribute('aria-expanded', 'true');
       panel.hidden = false;
       icon.textContent = '−';
+      trackEvent('interact');
     }
   });
 
@@ -475,6 +612,8 @@
   function openOrderModal(productId) {
     var item = PRODUCTS.find(function (p) { return p.id === productId; });
     if (!item) return;
+    currentModalProduct = item.name;
+    trackEvent('product_view', item.name);
     modalImg.src = item.image;
     modalImg.alt = item.alt;
     modalCat.textContent = item.seriesLabel;

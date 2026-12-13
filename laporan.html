@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0e10">
+  <title>Laporan Kinerja &amp; Traffic — Daily Watch</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/jpeg" href="assets/images/logo-dailywatch.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .report-hero {
+      background: var(--bg-dark);
+      color: #ffffff;
+      padding: clamp(32px, 5vw, 52px) 0;
+      border-bottom: 1px solid var(--border-dark);
+    }
+
+    .report-hero-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .report-hero h1 {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(1.75rem, 3.6vw, 2.65rem);
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .report-hero p {
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 14.5px;
+      max-width: 600px;
+    }
+
+    .report-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(54, 217, 119, 0.12);
+      border: 1px solid rgba(54, 217, 119, 0.35);
+      color: #5ee694;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #36d977;
+      animation: pulse-dot 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .kpi-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-card.is-accent {
+      border-top-color: var(--accent);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+    }
+
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 2.8vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .kpi-sub {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .panel-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: clamp(18px, 3vw, 26px);
+      margin-bottom: 24px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .panel-head h2 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .panel-head span {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      min-width: 600px;
+    }
+
+    .report-table th,
+    .report-table td {
+      padding: 13px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .report-table th {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      background: var(--bg-alabaster);
+    }
+
+    .report-table td strong {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .inline-input {
+      width: 110px;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--bg-alabaster);
+      color: var(--ink);
+    }
+
+    .inline-input:focus {
+      outline: none;
+      background: var(--bg-white);
+      border-color: var(--accent);
+    }
+
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-auto {
+      background: rgba(250, 90, 42, 0.12);
+      color: var(--accent-hover);
+    }
+
+    .status-ok {
+      background: rgba(34, 197, 94, 0.14);
+      color: #15803d;
+    }
+
+    .status-manual {
+      background: var(--bg-alabaster);
+      color: var(--ink-muted);
+    }
+
+    .utm-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .utm-card {
+      background: var(--bg-alabaster);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .utm-card strong {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .utm-card code {
+      font-size: 11.5px;
+      word-break: break-all;
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 4px;
+      color: var(--ink-muted);
+    }
+
+    .analytics-two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bar-item-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-alabaster);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 400ms ease;
+    }
+
+    .bar-fill.is-dark {
+      background: var(--ink);
+    }
+
+    .copy-feedback {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #15803d;
+    }
+
+    .muted-note {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 10px;
+    }
+
+    @media (max-width: 1020px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .utm-grid,
+      .analytics-two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand" aria-label="Kembali ke Daily Watch">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M5 7h15l-3.5 5H5V7z" fill="#FA5A2A"/>
+            <path d="M5 14h11l-3.5 5H5v-5z" fill="#FA5A2A"/>
+            <path d="M22 7h5v18h-5V7z" fill="#111111"/>
+            <circle cx="9" cy="23" r="3.5" fill="#111111"/>
+          </svg>
+        </span>
+        <span class="brand-wordmark">DAILYWATCH</span>
+      </a>
+
+      <div class="topbar-actions">
+        <a href="/" class="btn btn-outline-dark" style="padding: 9px 16px;">← Lihat Toko</a>
+        <button type="button" id="refresh-btn" class="btn btn-primary" style="padding: 9px 16px;">Refresh Data</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="report-hero">
+    <div class="container report-hero-row">
+      <div>
+        <p class="eyebrow-line"><span class="dash" aria-hidden="true"></span> ANALYTICS &amp; LAPORAN KINERJA</p>
+        <h1>Laporan Traffic &amp; Konversi</h1>
+        <p>Pantau jumlah kunjungan landing page secara real-time, klik ke TikTok/Instagram/WhatsApp, produk paling diminati, serta ringkasan siap salin untuk tabel laporan.</p>
+      </div>
+      <div class="report-actions">
+        <span class="live-pill"><span class="live-dot" aria-hidden="true"></span> Live Global Counter</span>
+      </div>
+    </div>
+  </section>
+
+  <main class="section section-alabaster">
+    <div class="container">
+      <!-- KPI CARDS -->
+      <div class="kpi-grid">
+        <div class="kpi-card is-accent">
+          <span class="kpi-label">Traffic Landing Page</span>
+          <strong class="kpi-value" id="kpi-visits">0</strong>
+          <span class="kpi-sub"><span id="kpi-unique">0</span> pengunjung unik</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Klik Kanal Order</span>
+          <strong class="kpi-value" id="kpi-clicks">0</strong>
+          <span class="kpi-sub">TikTok <strong id="kpi-tt">0</strong> · IG <strong id="kpi-ig">0</strong> · WA <strong id="kpi-wa">0</strong></span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Tingkat Interaksi</span>
+          <strong class="kpi-value" id="kpi-rate">0%</strong>
+          <span class="kpi-sub"><span id="kpi-interactions">0</span> total interaksi di halaman</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Klik Tautan Bio IG</span>
+          <strong class="kpi-value" id="kpi-bio">0</strong>
+          <span class="kpi-sub">Kunjungan via <code>?utm_source=ig_bio</code></span>
+        </div>
+      </div>
+
+      <!-- TABEL LAPORAN KINERJA (SESUAI LAMPIRAN 5.2.1) -->
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <h2>5.2.1 Kinerja Instagram dan Landing Page</h2>
+            <span>Angka landing page terisi otomatis real-time; indikator Instagram dapat diisi untuk kalkulasi konversi otomatis.</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <span class="copy-feedback" id="copy-status" hidden>Tersalin!</span>
+            <button type="button" id="copy-report-btn" class="btn btn-primary" style="padding: 10px 18px;">Salin Ringkasan Tabel</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Indikator</th>
+                <th>Sasaran</th>
+                <th>Realisasi</th>
+                <th>Sumber Data</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Jangkauan (reach)</strong></td>
+                <td>300 akun</td>
+                <td><input type="number" min="0" class="inline-input" id="in-reach" placeholder="0"> akun</td>
+                <td><span class="status-tag status-manual">Input IG Insights</span></td>
+              </tr>
+              <tr>
+                <td><strong>Jumlah pengikut</strong></td>
+                <td>40 pengikut</td>
+                <td><input type="number" min="0" class="inline-input" id="in-followers" placeholder="0"> pengikut</td>
+                <td><span class="status-tag status-manual">Input IG Insights</span></td>
+              </tr>
+              <tr>
+                <td><strong>Tingkat interaksi</strong></td>
+                <td>Minimal 5%</td>
+                <td>
+                  <strong id="tbl-interact-auto">0%</strong>
+                  <span class="muted-note" style="display:block;margin-top:2px;">Opsional IG (%): <input type="number" min="0" step="0.1" class="inline-input" id="in-ig-interact" placeholder="auto" style="width:76px;padding:3px 6px;"></span>
+                </td>
+                <td><span class="status-tag status-auto">Otomatis Landing Page</span></td>
+              </tr>
+              <tr>
+                <td><strong>Klik tautan bio</strong></td>
+                <td>15 klik</td>
+                <td><strong id="tbl-bio-clicks">0 klik</strong></td>
+                <td><span class="status-tag status-auto">Otomatis (?utm_source=ig_bio)</span></td>
+              </tr>
+              <tr>
+                <td><strong>Pesan masuk</strong></td>
+                <td>3 pesan</td>
+                <td>
+                  <input type="number" min="0" class="inline-input" id="in-messages" placeholder="0"> pesan
+                  <span class="muted-note" style="display:block;margin-top:2px;">Klik tombol chat WA &amp; IG di web: <strong id="tbl-chat-clicks">0</strong> klik</span>
+                </td>
+                <td><span class="status-tag status-manual">Input Chat Masuk</span></td>
+              </tr>
+              <tr>
+                <td><strong>Pesanan</strong></td>
+                <td>Minimal 1 pesanan</td>
+                <td><input type="number" min="0" class="inline-input" id="in-orders" placeholder="0"> pesanan</td>
+                <td><span class="status-tag status-manual">Input Penjualan</span></td>
+              </tr>
+              <tr>
+                <td><strong>Tingkat konversi</strong></td>
+                <td>Sekitar 33%</td>
+                <td><strong id="tbl-conversion">0%</strong> <span class="muted-note">(Pesanan ÷ Pesan masuk)</span></td>
+                <td><span class="status-tag status-ok">Hitung Otomatis</span></td>
+              </tr>
+              <tr>
+                <td><strong>Traffic landing page</strong></td>
+                <td>Tidak ditetapkan</td>
+                <td><strong id="tbl-traffic">0 kunjungan</strong> <span class="muted-note">(<span id="tbl-unique">0</span> pengunjung unik)</span></td>
+                <td><span class="status-tag status-auto">Otomatis Real-Time</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted-note">Terakhir diperbarui: <span id="last-updated">Memuat...</span></p>
+      </div>
+
+      <!-- LINK PELACAKAN UTM -->
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <h2>Link Pelacakan Sumber Trafik (Siap Pakai)</h2>
+            <span>Gunakan link ini di bio Instagram atau TikTok agar klik dari tiap platform terlacak terpisah.</span>
+          </div>
+        </div>
+        <div class="utm-grid">
+          <div class="utm-card">
+            <strong>Link untuk Bio Instagram</strong>
+            <code id="utm-ig">https://dailywatch-zeta.vercel.app/?utm_source=ig_bio</code>
+            <button type="button" class="btn btn-outline-dark copy-utm-btn" data-copy="utm-ig" style="padding: 9px 14px;">Salin Link Bio IG</button>
+          </div>
+          <div class="utm-card">
+            <strong>Link untuk Bio / Konten TikTok</strong>
+            <code id="utm-tt">https://dailywatch-zeta.vercel.app/?utm_source=tiktok</code>
+            <button type="button" class="btn btn-outline-dark copy-utm-btn" data-copy="utm-tt" style="padding: 9px 14px;">Salin Link TikTok</button>
+          </div>
+          <div class="utm-card">
+            <strong>Link untuk Share WhatsApp</strong>
+            <code id="utm-wa">https://dailywatch-zeta.vercel.app/?utm_source=whatsapp</code>
+            <button type="button" class="btn btn-outline-dark copy-utm-btn" data-copy="utm-wa" style="padding: 9px 14px;">Salin Link WhatsApp</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BREAKDOWN VISUAL -->
+      <div class="analytics-two-col">
+        <div class="panel-card">
+          <div class="panel-head">
+            <h2>Klik Kanal Tujuan &amp; Perangkat</h2>
+            <span>Distribusi interaksi pengunjung</span>
+          </div>
+          <div class="bar-list" id="channel-bars"></div>
+          <hr style="border:0;border-top:1px solid var(--border);margin:18px 0;">
+          <div class="bar-list" id="device-bars"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-head">
+            <h2>Produk Paling Diminati</h2>
+            <span>Berdasarkan detail view, favorit &amp; klik order</span>
+          </div>
+          <div class="bar-list" id="product-bars"></div>
+          <hr style="border:0;border-top:1px solid var(--border);margin:18px 0;">
+          <div class="panel-head" style="margin-bottom:10px;">
+            <h2 style="font-size:15px;">Sumber Kunjungan</h2>
+          </div>
+          <div class="bar-list" id="source-bars"></div>
+        </div>
+      </div>
+
+      <!-- LOG AKTIVITAS TERBARU -->
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <h2>Aktivitas Pengunjung Terbaru</h2>
+            <span>20 event terakhir secara real-time (WIB)</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Waktu (WIB)</th>
+                <th>Aktivitas</th>
+                <th>Sumber</th>
+                <th>Perangkat</th>
+                <th>Produk</th>
+              </tr>
+            </thead>
+            <tbody id="recent-tbody">
+              <tr><td colspan="5">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-wordmark footer-wordmark">DAILYWATCH</span>
+        <p>Daily Watch · Analytics &amp; Laporan Kinerja</p>
+      </div>
+      <div class="footer-links">
+        <a href="/">Beranda Toko</a>
+        <a href="/#product">Product</a>
+        <a href="/#contact">Contact</a>
+      </div>
+      <p class="footer-credit">creative nayla 2026</p>
+    </div>
+  </footer>
+
+  <script src="laporan.js"></script>
+</body>
+</html>
