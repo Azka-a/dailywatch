@@ -6,7 +6,6 @@
   var authGate = document.getElementById('auth-gate');
   var protectedContent = document.getElementById('report-protected-content');
   var refreshBtn = document.getElementById('refresh-btn');
-  var lockBtn = document.getElementById('lock-btn');
   var gateForm = document.getElementById('gate-auth-form');
   var gatePwInput = document.getElementById('gate-password-input');
   var gatePwToggle = document.getElementById('gate-password-toggle');
@@ -37,7 +36,6 @@
     authGate.hidden = !locked;
     protectedContent.hidden = locked;
     refreshBtn.hidden = locked;
-    lockBtn.hidden = locked;
     if (locked && gatePwInput) {
       gatePwInput.value = '';
       gatePwError.hidden = true;
@@ -48,7 +46,6 @@
   var inputs = {
     reach: document.getElementById('in-reach'),
     followers: document.getElementById('in-followers'),
-    igInteract: document.getElementById('in-ig-interact'),
     messages: document.getElementById('in-messages'),
     orders: document.getElementById('in-orders')
   };
@@ -276,15 +273,61 @@
     });
   }
 
-  if (lockBtn) {
-    lockBtn.addEventListener('click', function () {
+  // ==================== LEAVE CONFIRMATION ====================
+  var leaveModal = document.getElementById('leave-confirm-modal');
+  var leaveClose = document.getElementById('leave-confirm-close');
+  var leaveCancel = document.getElementById('leave-cancel-btn');
+  var leaveProceed = document.getElementById('leave-proceed-btn');
+  var pendingLeaveHref = '/';
+
+  function openLeaveModal(targetHref) {
+    if (!leaveModal) {
+      window.location.href = targetHref;
+      return;
+    }
+    pendingLeaveHref = targetHref || '/';
+    leaveModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    leaveProceed.focus();
+  }
+
+  function closeLeaveModal() {
+    if (!leaveModal) return;
+    leaveModal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('a[href="/"], a[href^="/#"]').forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      if (!protectedContent.hidden) {
+        e.preventDefault();
+        openLeaveModal(link.getAttribute('href') || '/');
+      }
+    });
+  });
+
+  if (leaveModal) {
+    leaveClose.addEventListener('click', closeLeaveModal);
+    leaveCancel.addEventListener('click', closeLeaveModal);
+    leaveModal.addEventListener('click', function (e) {
+      if (e.target === leaveModal) {
+        closeLeaveModal();
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !leaveModal.hidden) {
+        closeLeaveModal();
+      }
+    });
+    leaveProceed.addEventListener('click', function () {
       saveToken('');
       fetch('/api/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'logout' })
+        body: JSON.stringify({ action: 'logout' }),
+        keepalive: true
       }).finally(function () {
-        setLocked(true);
+        window.location.href = pendingLeaveHref;
       });
     });
   }
@@ -312,7 +355,7 @@
 
   function buildReportRows() {
     var stats = latestStats || { totalVisits: 0, uniqueVisitors: 0, bioClicks: 0, interactionRate: 0 };
-    var interactText = inputs.igInteract.value !== '' ? inputs.igInteract.value + '%' : (stats.interactionRate || 0) + '%';
+    var interactText = (stats.interactionRate || 0) + '%';
     var reachVal = (inputs.reach.value || '0') + ' akun';
     var followVal = (inputs.followers.value || '0') + ' pengikut';
     var msgsVal = (inputs.messages.value || '0') + ' pesan';
@@ -324,7 +367,7 @@
       ['Indikator', 'Sasaran', 'Realisasi', 'Sumber Data'],
       ['Jangkauan (reach)', '300 akun', reachVal, 'Input IG Insights'],
       ['Jumlah pengikut', '40 pengikut', followVal, 'Input IG Insights'],
-      ['Tingkat interaksi', 'Minimal 5%', interactText, inputs.igInteract.value !== '' ? 'Input IG Insights' : 'Otomatis Landing Page'],
+      ['Tingkat interaksi', 'Minimal 5%', interactText, 'Otomatis Landing Page'],
       ['Klik tautan bio', '15 klik', (stats.bioClicks || 0) + ' klik', 'Otomatis (?utm_source=ig_bio)'],
       ['Pesan masuk', '3 pesan', msgsVal, 'Input Chat Masuk'],
       ['Pesanan', 'Minimal 1 pesanan', ordersVal, 'Input Penjualan'],
@@ -663,7 +706,7 @@
   document.getElementById('export-xlsx-btn').addEventListener('click', function () {
     var xlsxBlob = buildXlsxBlob([
       {
-        name: 'Kinerja 5.2.1',
+        name: 'Kinerja Landing Page',
         rows: buildReportRows(),
         widths: [26, 20, 30, 32]
       },

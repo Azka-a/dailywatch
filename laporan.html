@@ -370,9 +370,8 @@
       </a>
 
       <div class="topbar-actions">
-        <a href="/" class="btn btn-outline-dark" style="padding: 9px 16px;">← Lihat Toko</a>
+        <a href="/" id="back-to-store-btn" class="btn btn-outline-dark" style="padding: 9px 16px;">← Kembali ke Toko</a>
         <button type="button" id="refresh-btn" class="btn btn-primary" style="padding: 9px 16px;" hidden>Refresh Data</button>
-        <button type="button" id="lock-btn" class="btn btn-outline-dark" style="padding: 9px 14px;" hidden>Kunci</button>
       </div>
     </div>
   </header>
@@ -441,8 +440,8 @@
       <div class="panel-card">
         <div class="panel-head">
           <div>
-            <h2>5.2.1 Kinerja Instagram dan Landing Page</h2>
-            <span>Angka landing page terisi otomatis real-time; indikator Instagram dapat diisi untuk kalkulasi konversi otomatis.</span>
+            <h2>Kinerja Landing Page</h2>
+            <span>Angka kunjungan &amp; interaksi terisi otomatis real-time; indikator lainnya dapat diisi untuk kalkulasi konversi otomatis.</span>
           </div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <span class="copy-feedback" id="copy-status" hidden>Tersalin! Paste (Ctrl+V) di Excel / Google Sheets</span>
@@ -478,10 +477,7 @@
               <tr>
                 <td><strong>Tingkat interaksi</strong></td>
                 <td>Minimal 5%</td>
-                <td>
-                  <strong id="tbl-interact-auto">0%</strong>
-                  <span class="muted-note" style="display:block;margin-top:2px;">Opsional IG (%): <input type="number" min="0" step="0.1" class="inline-input" id="in-ig-interact" placeholder="auto" style="width:76px;padding:3px 6px;"></span>
-                </td>
+                <td><strong id="tbl-interact-auto">0%</strong></td>
                 <td><span class="status-tag status-auto">Otomatis Landing Page</span></td>
               </tr>
               <tr>
@@ -619,6 +615,22 @@
       <p class="footer-credit">creative nayla 2026</p>
     </div>
   </footer>
+
+  <!-- Leave Confirmation Modal -->
+  <div class="modal-backdrop" id="leave-confirm-modal" hidden>
+    <div class="modal-dialog modal-dialog-sm" role="dialog" aria-modal="true" aria-labelledby="leave-confirm-title">
+      <button type="button" class="modal-close" id="leave-confirm-close" aria-label="Tutup konfirmasi">✕</button>
+      <div class="auth-modal-body">
+        <span class="modal-cat">KONFIRMASI KELUAR</span>
+        <h3 id="leave-confirm-title">Anda akan meninggalkan halaman ini</h3>
+        <p>Apakah Anda yakin ingin keluar dari halaman laporan dan kembali ke toko Daily Watch?</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button type="button" class="btn btn-outline-dark" id="leave-cancel-btn">Batal</button>
+          <button type="button" class="btn btn-primary" id="leave-proceed-btn">Ya, Kembali</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="laporan.js"></script>
 </body>
