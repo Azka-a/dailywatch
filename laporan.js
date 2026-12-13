@@ -301,7 +301,16 @@
     });
   });
 
-  document.getElementById('copy-report-btn').addEventListener('click', function () {
+  function getJakartaFileDate() {
+    try {
+      var d = new Date(Date.now() + 7 * 60 * 60 * 1000);
+      return d.toISOString().slice(0, 10);
+    } catch (e) {
+      return 'report';
+    }
+  }
+
+  function buildReportRows() {
     var stats = latestStats || { totalVisits: 0, uniqueVisitors: 0, bioClicks: 0, interactionRate: 0 };
     var interactText = inputs.igInteract.value !== '' ? inputs.igInteract.value + '%' : (stats.interactionRate || 0) + '%';
     var reachVal = (inputs.reach.value || '0') + ' akun';
@@ -309,24 +318,362 @@
     var msgsVal = (inputs.messages.value || '0') + ' pesan';
     var ordersVal = (inputs.orders.value || '0') + ' pesanan';
     var convVal = document.getElementById('tbl-conversion').textContent;
+    var trafficVal = (stats.totalVisits || 0) + ' kunjungan (' + (stats.uniqueVisitors || 0) + ' unik)';
 
-    var summary =
-      '5.2.1 Kinerja Instagram dan Landing Page (Daily Watch)\n' +
-      '- Jangkauan (reach): ' + reachVal + ' (Sasaran: 300 akun)\n' +
-      '- Jumlah pengikut: ' + followVal + ' (Sasaran: 40 pengikut)\n' +
-      '- Tingkat interaksi: ' + interactText + ' (Sasaran: Minimal 5%)\n' +
-      '- Klik tautan bio: ' + (stats.bioClicks || 0) + ' klik (Sasaran: 15 klik)\n' +
-      '- Pesan masuk: ' + msgsVal + ' (Sasaran: 3 pesan)\n' +
-      '- Pesanan: ' + ordersVal + ' (Sasaran: Minimal 1 pesanan)\n' +
-      '- Tingkat konversi: ' + convVal + ' (Sasaran: Sekitar 33%)\n' +
-      '- Traffic landing page: ' + (stats.totalVisits || 0) + ' kunjungan / ' + (stats.uniqueVisitors || 0) + ' pengunjung unik';
+    return [
+      ['Indikator', 'Sasaran', 'Realisasi', 'Sumber Data'],
+      ['Jangkauan (reach)', '300 akun', reachVal, 'Input IG Insights'],
+      ['Jumlah pengikut', '40 pengikut', followVal, 'Input IG Insights'],
+      ['Tingkat interaksi', 'Minimal 5%', interactText, inputs.igInteract.value !== '' ? 'Input IG Insights' : 'Otomatis Landing Page'],
+      ['Klik tautan bio', '15 klik', (stats.bioClicks || 0) + ' klik', 'Otomatis (?utm_source=ig_bio)'],
+      ['Pesan masuk', '3 pesan', msgsVal, 'Input Chat Masuk'],
+      ['Pesanan', 'Minimal 1 pesanan', ordersVal, 'Input Penjualan'],
+      ['Tingkat konversi', 'Sekitar 33%', convVal, 'Hitung Otomatis (Pesanan / Pesan)'],
+      ['Traffic landing page', 'Tidak ditetapkan', trafficVal, 'Otomatis Real-Time']
+    ];
+  }
+
+  function buildStatsDetailRows() {
+    var stats = latestStats || {
+      totalVisits: 0,
+      uniqueVisitors: 0,
+      totalInteractions: 0,
+      interactionRate: 0,
+      bioClicks: 0,
+      clicks: { tiktok: 0, instagram: 0, whatsapp: 0, total: 0 },
+      devices: { mobile: 0, desktop: 0, tablet: 0 },
+      sources: {},
+      topProducts: []
+    };
+
+    var rows = [
+      ['Kategori', 'Metrik', 'Jumlah'],
+      ['Traffic', 'Total Kunjungan', stats.totalVisits || 0],
+      ['Traffic', 'Pengunjung Unik', stats.uniqueVisitors || 0],
+      ['Traffic', 'Total Interaksi Halaman', stats.totalInteractions || 0],
+      ['Traffic', 'Tingkat Interaksi (%)', stats.interactionRate || 0],
+      ['Traffic', 'Klik Tautan Bio IG', stats.bioClicks || 0],
+      ['Kanal Order', 'Klik TikTok (@dailyy.watchh)', (stats.clicks && stats.clicks.tiktok) || 0],
+      ['Kanal Order', 'Klik WhatsApp (0882-2582-7454)', (stats.clicks && stats.clicks.whatsapp) || 0],
+      ['Kanal Order', 'Klik Instagram (@thedailywatch_)', (stats.clicks && stats.clicks.instagram) || 0],
+      ['Perangkat', 'Mobile (HP)', (stats.devices && stats.devices.mobile) || 0],
+      ['Perangkat', 'Desktop / Laptop', (stats.devices && stats.devices.desktop) || 0],
+      ['Perangkat', 'Tablet', (stats.devices && stats.devices.tablet) || 0]
+    ];
+
+    Object.keys(stats.sources || {}).forEach(function (src) {
+      rows.push(['Sumber Trafik', src === 'ig_bio' ? 'Bio Instagram (ig_bio)' : src, stats.sources[src]]);
+    });
+
+    (stats.topProducts || []).forEach(function (p) {
+      rows.push(['Produk Diminati', p.name, p.count]);
+    });
+
+    return rows;
+  }
+
+  function escapeXml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  function toTsv(rows) {
+    return rows.map(function (row) {
+      return row.map(function (cell) {
+        return String(cell).replace(/[\t\r\n]+/g, ' ');
+      }).join('\t');
+    }).join('\n');
+  }
+
+  function toCsv(rows) {
+    return rows.map(function (row) {
+      return row.map(function (cell) {
+        var s = String(cell);
+        if (/[",\r\n]/.test(s)) {
+          return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+      }).join(',');
+    }).join('\r\n');
+  }
+
+  function toHtmlTable(rows) {
+    var html = '<table><thead><tr>' +
+      rows[0].map(function (h) { return '<th>' + escapeXml(h) + '</th>'; }).join('') +
+      '</tr></thead><tbody>';
+    for (var i = 1; i < rows.length; i++) {
+      html += '<tr>' + rows[i].map(function (c) { return '<td>' + escapeXml(c) + '</td>'; }).join('') + '</tr>';
+    }
+    html += '</tbody></table>';
+    return html;
+  }
+
+  function triggerDownload(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  // Minimal zero-dependency OpenXML (.xlsx) builder (Store-mode ZIP)
+  var crcTable = (function () {
+    var table = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) {
+        c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      }
+      table[n] = c >>> 0;
+    }
+    return table;
+  })();
+
+  function crc32(bytes) {
+    var c = 0xffffffff;
+    for (var i = 0; i < bytes.length; i++) {
+      c = crcTable[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    }
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  function buildZip(files) {
+    var encoder = new TextEncoder();
+    var localParts = [];
+    var centralParts = [];
+    var offset = 0;
+
+    files.forEach(function (file) {
+      var nameBytes = encoder.encode(file.name);
+      var dataBytes = typeof file.content === 'string' ? encoder.encode(file.content) : file.content;
+      var crc = crc32(dataBytes);
+
+      var localHeader = new Uint8Array(30 + nameBytes.length);
+      var lv = new DataView(localHeader.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(10, 0, true);
+      lv.setUint16(12, 0x5421, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, dataBytes.length, true);
+      lv.setUint32(22, dataBytes.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      localHeader.set(nameBytes, 30);
+
+      localParts.push(localHeader, dataBytes);
+
+      var centralHeader = new Uint8Array(46 + nameBytes.length);
+      var cv = new DataView(centralHeader.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0x5421, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, dataBytes.length, true);
+      cv.setUint32(24, dataBytes.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      centralHeader.set(nameBytes, 46);
+
+      centralParts.push(centralHeader);
+      offset += localHeader.length + dataBytes.length;
+    });
+
+    var cdSize = centralParts.reduce(function (acc, p) { return acc + p.length; }, 0);
+    var eocd = new Uint8Array(22);
+    var ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob(localParts.concat(centralParts, [eocd]), {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+  }
+
+  function colLetters(index) {
+    var s = '';
+    var n = index + 1;
+    while (n > 0) {
+      var rem = (n - 1) % 26;
+      s = String.fromCharCode(65 + rem) + s;
+      n = Math.floor((n - 1) / 26);
+    }
+    return s;
+  }
+
+  function buildWorksheetXml(rows, colWidths) {
+    var colsXml = '<cols>' + colWidths.map(function (w, i) {
+      return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>';
+    }).join('') + '</cols>';
+
+    var rowsXml = rows.map(function (row, rIdx) {
+      var rNum = rIdx + 1;
+      var styleAttr = rIdx === 0 ? ' s="1"' : '';
+      var cellsXml = row.map(function (val, cIdx) {
+        var ref = colLetters(cIdx) + rNum;
+        if (typeof val === 'number' && isFinite(val)) {
+          return '<c r="' + ref + '"' + styleAttr + '><v>' + val + '</v></c>';
+        }
+        return '<c r="' + ref + '" t="inlineStr"' + styleAttr + '><is><t>' + escapeXml(val) + '</t></is></c>';
+      }).join('');
+      return '<row r="' + rNum + '">' + cellsXml + '</row>';
+    }).join('');
+
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      colsXml + '<sheetData>' + rowsXml + '</sheetData></worksheet>';
+  }
+
+  function buildXlsxBlob(sheets) {
+    var sheetOverrides = sheets.map(function (_, i) {
+      return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+    }).join('');
+
+    var wbRels = sheets.map(function (_, i) {
+      return '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>';
+    }).join('') +
+      '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>';
+
+    var wbSheets = sheets.map(function (s, i) {
+      return '<sheet name="' + escapeXml(s.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>';
+    }).join('');
+
+    var files = [
+      {
+        name: '[Content_Types].xml',
+        content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+          '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+          '<Default Extension="xml" ContentType="application/xml"/>' +
+          '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+          '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+          sheetOverrides +
+          '</Types>'
+      },
+      {
+        name: '_rels/.rels',
+        content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+          '</Relationships>'
+      },
+      {
+        name: 'xl/_rels/workbook.xml.rels',
+        content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          wbRels +
+          '</Relationships>'
+      },
+      {
+        name: 'xl/workbook.xml',
+        content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+          '<sheets>' + wbSheets + '</sheets></workbook>'
+      },
+      {
+        name: 'xl/styles.xml',
+        content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+          '<fonts count="2">' +
+          '<font><sz val="11"/><name val="Calibri"/></font>' +
+          '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>' +
+          '</fonts>' +
+          '<fills count="3">' +
+          '<fill><patternFill patternType="none"/></fill>' +
+          '<fill><patternFill patternType="gray125"/></fill>' +
+          '<fill><patternFill patternType="solid"><fgColor rgb="FF111111"/></patternFill></fill>' +
+          '</fills>' +
+          '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+          '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+          '<cellXfs count="2">' +
+          '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+          '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>' +
+          '</cellXfs>' +
+          '</styleSheet>'
+      }
+    ];
+
+    sheets.forEach(function (s, i) {
+      files.push({
+        name: 'xl/worksheets/sheet' + (i + 1) + '.xml',
+        content: buildWorksheetXml(s.rows, s.widths)
+      });
+    });
+
+    return buildZip(files);
+  }
+
+  document.getElementById('copy-report-btn').addEventListener('click', function () {
+    var rows = buildReportRows();
+    var tsv = toTsv(rows);
+    var html = toHtmlTable(rows);
+    var status = document.getElementById('copy-status');
+
+    function showCopied() {
+      status.hidden = false;
+      setTimeout(function () { status.hidden = true; }, 2600);
+    }
+
+    if (navigator.clipboard && window.ClipboardItem) {
+      var item = new ClipboardItem({
+        'text/plain': new Blob([tsv], { type: 'text/plain' }),
+        'text/html': new Blob([html], { type: 'text/html' })
+      });
+      navigator.clipboard.write([item]).then(showCopied).catch(function () {
+        navigator.clipboard.writeText(tsv).then(showCopied);
+      });
+      return;
+    }
 
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(summary);
+      navigator.clipboard.writeText(tsv).then(showCopied);
     }
-    var status = document.getElementById('copy-status');
-    status.hidden = false;
-    setTimeout(function () { status.hidden = true; }, 2200);
+  });
+
+  document.getElementById('export-csv-btn').addEventListener('click', function () {
+    var csv = '\uFEFF' + toCsv(buildReportRows());
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    triggerDownload(blob, 'laporan-dailywatch-' + getJakartaFileDate() + '.csv');
+  });
+
+  document.getElementById('export-xlsx-btn').addEventListener('click', function () {
+    var xlsxBlob = buildXlsxBlob([
+      {
+        name: 'Kinerja 5.2.1',
+        rows: buildReportRows(),
+        widths: [26, 20, 30, 32]
+      },
+      {
+        name: 'Statistik Web',
+        rows: buildStatsDetailRows(),
+        widths: [20, 34, 16]
+      }
+    ]);
+    triggerDownload(xlsxBlob, 'laporan-dailywatch-' + getJakartaFileDate() + '.xlsx');
   });
 
   loadManualInputs();
